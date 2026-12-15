@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# o <path[:line]>  -> loads it in the nvim pane of this tmux window, and nvim starts from that project
+exec open-in-left-nvim "$@"

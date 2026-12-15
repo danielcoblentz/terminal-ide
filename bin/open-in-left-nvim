@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# open-in-left-nvim [--diff [--base <rev>]] <file[:line]>  -> opens the file in the pane running nvim in this tmux window
+# --diff shows the file's git diff instead (deleted files too), against <rev> when given (e.g. HEAD~1)
+log_prefix="[open-in-left-nvim]"
+show_diff=""
+diff_base=""
+if [[ "$1" == "--diff" ]]; then
+  show_diff=1
+  shift
+  if [[ "$1" == "--base" ]]; then
+    diff_base="$2"
+    shift 2
+  fi
+fi
+requested_target="$1"
+line_number=""
+
+if [[ ! -e "$requested_target" && "$requested_target" =~ ^(.+):([0-9]+)(:[0-9]+)?$ ]]; then
+  requested_target="${BASH_REMATCH[1]}"
+  line_number="${BASH_REMATCH[2]}"
+fi
+
+if [[ ! -e "$requested_target" && -z "$show_diff" ]]; then
+  echo "$log_prefix file not found: $requested_target" >&2
+  exit 1
+fi
+if [[ -z "$TMUX" ]]; then
+  echo "$log_prefix not running inside tmux" >&2
+  exit 1
+fi
+
+absolute_target=$(grealpath -m "$requested_target")
+# A tmux popup has no pane of its own, so fall back to the client's current window.
+if [[ -n "$TMUX_PANE" ]]; then
+  window_id=$(tmux display-message -p -t "$TMUX_PANE" '#{window_id}')
+else
+  window_id=$(tmux display-message -p '#{window_id}')
+fi
+nvim_pane=$(tmux list-panes -t "$window_id" -F '#{pane_id} #{pane_current_command}' | awk '$2 == "nvim" { print $1; exit }')
+
+if [[ -z "$nvim_pane" ]]; then
+  echo "$log_prefix no pane in window $window_id is running nvim" >&2
+  exit 1
+fi
+
+escaped_target=${absolute_target//\'/\'\'}
+# start from the target's project: nvim's folder becomes the git root (or the folder itself / the file's folder)
+if [[ -d "$absolute_target" ]]; then target_dir="$absolute_target"; else target_dir=$(dirname "$absolute_target"); fi
+project_dir=$(git -C "$target_dir" rev-parse --show-toplevel 2>/dev/null || echo "$target_dir")
+escaped_project=${project_dir//\'/\'\'}
+edit_command=":execute 'silent cd ' . fnameescape('${escaped_project}') | execute 'edit ' . fnameescape('${escaped_target}')"
+if [[ -d "$absolute_target" ]]; then
+  edit_command=":execute 'silent cd ' . fnameescape('${escaped_project}') | Oil ${absolute_target// /\\ }"
+fi
+if [[ -n "$line_number" ]]; then
+  edit_command="${edit_command} | ${line_number}"
+fi
+if [[ -n "$show_diff" ]]; then
+  # the diff view lives in ~/.config/nvim/lua/agent_tree_diff.lua; the path goes in a Lua long string
+  base_argument="nil"
+  [[ -n "$diff_base" ]] && base_argument="[==[${diff_base}]==]"
+  edit_command=":lua require('agent_tree_diff').open([==[${absolute_target}]==], ${line_number:-nil}, ${base_argument})"
+fi
+
+tmux send-keys -t "$nvim_pane" C-\\ C-n
+tmux send-keys -t "$nvim_pane" -l "$edit_command"
+tmux send-keys -t "$nvim_pane" Enter
+tmux select-pane -t "$nvim_pane"

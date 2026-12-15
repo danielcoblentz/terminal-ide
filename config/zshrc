@@ -1,0 +1,23 @@
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:$PATH"
+export EDITOR=nvim
+eval "$(starship init zsh)"
+source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+bindkey '^f' autosuggest-accept            # Ctrl+F accepts the grey suggestion
+source <(fzf --zsh)
+# Tab accepts the grey autosuggestion when one is showing, otherwise normal fzf/zsh completion
+_tab_accept_or_complete() {
+  if [[ -n "$POSTDISPLAY" ]]; then
+    zle autosuggest-accept
+  else
+    zle fzf-completion
+  fi
+}
+zle -N _tab_accept_or_complete
+bindkey '^I' _tab_accept_or_complete
+alias ..="cd .."
+alias add="git add ."
+alias push="git push"
+alias pull="git pull"
+alias m="git switch main"
+alias cc="claude --dangerously-skip-permissions"
+source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh   # keep last

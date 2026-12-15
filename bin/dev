@@ -1,0 +1,51 @@
+#!/usr/bin/env zsh
+# dev [dir]               -> tmux layout: nvim (left) | shell (top right) / claude (bottom right)
+# dev --new-window [dir]  -> the same layout in a new window of the current session (a fresh Claude
+#                            session; agent-tree's n key runs this)
+log_prefix="[dev]"
+new_window=""
+if [[ "$1" == "--new-window" ]]; then
+  new_window=1
+  shift
+fi
+dir=${1:-$PWD}
+dir=${dir:A}
+name=${${dir:t}//./_}
+[[ -z "$name" ]] && name=main
+name=${DEV_SESSION_NAME:-$name}
+
+# fills window $1 (whose first pane is already in $dir) with nvim | shell / claude
+build_layout() {
+  local window=$1
+  local first_pane
+  first_pane=$(tmux display-message -p -t "$window" '#{pane_id}')
+  tmux send-keys -t "$first_pane" "nvim" C-m
+  local shell_pane claude_pane
+  shell_pane=$(tmux split-window -P -F '#{pane_id}' -h -t "$first_pane" -c "$dir" -l 45%)
+  claude_pane=$(tmux split-window -P -F '#{pane_id}' -v -t "$shell_pane" -c "$dir" -l 50%)
+  tmux send-keys -t "$claude_pane" "${DEV_CLAUDE_CMD:-claude}" C-m
+  tmux select-pane -t "$claude_pane"
+}
+
+if [[ -n "$new_window" ]]; then
+  if [[ -z "$TMUX" ]] && ! tmux info >/dev/null 2>&1; then
+    echo "$log_prefix no tmux server to add a window to" >&2
+    exit 1
+  fi
+  window=$(tmux new-window -P -F '#{window_id}' -c "$dir" -n claude)
+  build_layout "$window"
+  exit 0
+fi
+
+go() {
+  if [[ -n "$DEV_NO_ATTACH" ]]; then return; fi
+  if [[ -n "$TMUX" ]]; then tmux switch-client -t "$name"; else exec tmux attach -t "$name"; fi
+}
+
+if tmux has-session -t "=$name" 2>/dev/null; then go; exit; fi
+
+tmux new-session -d -s "$name" -c "$dir" -n zsh
+build_layout "$name:1"
+tmux new-window -t "$name:" -c "$dir" -n zsh
+tmux select-window -t "$name:1"
+go

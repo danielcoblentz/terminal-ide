@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# agent-tree-popup [client]  -> shows agent-tree exactly over the bottom-right pane of the client's window
+log_prefix="[agent-tree-popup]"
+client_args=()
+if [[ -n "$1" ]]; then
+  client_args=(-c "$1")
+fi
+
+if ! read -r pane_width pane_height pane_directory < <(
+  tmux display-message "${client_args[@]}" -p -t '{bottom-right}' '#{pane_width} #{pane_height} #{pane_current_path}'
+); then
+  tmux display-message "${client_args[@]}" "$log_prefix could not read the bottom-right pane"
+  exit 1
+fi
+
+exec tmux display-popup "${client_args[@]}" -B -E -t '{bottom-right}' -x P -y P \
+  -w "$pane_width" -h "$pane_height" -d "$pane_directory" "$HOME/.local/bin/agent-tree"

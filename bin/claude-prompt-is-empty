@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# claude-prompt-is-empty <pane-id>  -> exit 0 when that tmux pane runs claude with the caret at the start of its prompt
+# (only the text before the caret is checked: Claude draws a dim placeholder after it in an empty prompt)
+export LC_ALL=en_US.UTF-8
+pane_id="$1"
+if [[ -z "$pane_id" ]]; then
+  echo "[claude-prompt-is-empty] missing pane id" >&2
+  exit 2
+fi
+# the native install runs from versions/<x.y.z>, so tmux names the process by its version
+pane_command=$(tmux display-message -p -t "$pane_id" '#{pane_current_command}')
+[[ "$pane_command" == "claude" || "$pane_command" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+
+read -r cursor_column cursor_row < <(tmux display-message -p -t "$pane_id" '#{cursor_x} #{cursor_y}')
+cursor_line=$(tmux capture-pane -p -t "$pane_id" -S "$cursor_row" -E "$cursor_row")
+text_before_caret=${cursor_line:0:cursor_column}
+text_before_caret=${text_before_caret//$' '/}
+text_before_caret=${text_before_caret//[[:space:]]/}
+[[ "$text_before_caret" == "❯" || "$text_before_caret" == ">" ]]

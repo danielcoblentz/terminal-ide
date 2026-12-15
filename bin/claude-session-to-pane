@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# claude-session-to-pane  -> Claude SessionStart hook: records the session id in the tmux pane's
+# @claude_session option, so agent-tree lists the session and jumps to exactly this pane.
+log_prefix="[claude-session-to-pane]"
+[[ -z "$TMUX_PANE" ]] && exit 0
+session_id=$(python3 -I -c 'import json, sys; print(json.load(sys.stdin).get("session_id", ""))' 2>/dev/null)
+if [[ -z "$session_id" ]]; then
+  echo "$log_prefix no session_id in the hook input" >&2
+  exit 0
+fi
+tmux set-option -p -t "$TMUX_PANE" @claude_session "$session_id" 2>/dev/null || true
+exit 0
