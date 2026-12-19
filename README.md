@@ -44,7 +44,7 @@ Then install Claude Code with the native installer (`curl -fsSL https://claude.a
 ### Layout (`dev`)
 - `nv [folder]` opens the layout for that folder (default: the current one), in a new nv window if you're not in one already.
 - `dev [folder]` builds or reattaches the layout in the current terminal: nvim left (55%), shell top right, Claude bottom right, plus window 2 as a plain zsh. The session is named after the folder; two folders with the same name get separate sessions.
-- `tks` saves every file open in nvim, quits nvim and closes the session you're in, along with its nv window. If something can't be saved (like a new buffer with no file name), it closes nothing and leaves nvim open so you can see why. `tks <name>` closes another session.
+- `tks` saves every file open in nvim, quits nvim and closes the session you're in along with its nv window. When that was the last window, nv quits, as if it was never open. If something can't be saved (like a new buffer with no file name), it closes nothing and leaves nvim open so you can see why. `tks <name>` closes another session.
 - `dev --new-window [folder]` adds the same layout as a new window with a fresh Claude.
 - `DEV_SESSION_NAME=name dev` starts a second session in the same folder. `DEV_CLAUDE_CMD="claude --dangerously-skip-permissions" dev` starts Claude in that mode. `DEV_NO_ATTACH=1` builds without attaching.
 - `o <file[:line]>` opens a file in the nvim pane next to you. `open-in-left-nvim --diff <file>` shows its git diff there.

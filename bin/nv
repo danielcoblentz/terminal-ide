@@ -15,9 +15,9 @@ fi
 
 # The window closes when its tmux session ends (tks, or detaching); a shell stays only if dev fails.
 layout_command=(/bin/zsh -l -i -c "dev ${(q)dir} || exec zsh -l")
-if pgrep -qf "/Applications/nv.app/Contents/MacOS/wezterm-gui"; then
+if pgrep -qx wezterm-gui && wezterm cli list >/dev/null 2>&1; then
   # Already running: add a window to it, then bring the app to the front.
-  wezterm start --cwd "$dir" -- "${layout_command[@]}" >/dev/null 2>&1 &!
+  wezterm cli spawn --new-window --cwd "$dir" -- "${layout_command[@]}" >/dev/null
   open -a nv
 else
   # Not running: launch it with this folder's layout as its first window (no home-folder window).
