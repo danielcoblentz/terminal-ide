@@ -22,4 +22,6 @@ alias push="git push"
 alias pull="git pull"
 alias m="git switch main"
 alias cc="claude --dangerously-skip-permissions"
+# C++ compiles as C++23 by default (Apple clang alone defaults to C++17)
+alias g++="g++ -std=c++23" c++="c++ -std=c++23" clang++="clang++ -std=c++23"
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh   # keep last

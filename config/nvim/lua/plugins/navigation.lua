@@ -1,5 +1,5 @@
 -- only code that gets compiled, markdown, and start scripts; never build output
-local source_extensions = { 'rs', 'kt', 'kts', 'java', 'cs', 'xaml', 'sql', 'toml', 'md', 'ps1', 'sh', 'bat', 'cmd', 'ts', 'tsx', 'js', 'jsx', 'json', 'css', 'html' }
+local source_extensions = { 'rs', 'kt', 'kts', 'java', 'cs', 'xaml', 'sql', 'toml', 'md', 'ps1', 'sh', 'bat', 'cmd', 'ts', 'tsx', 'js', 'jsx', 'json', 'css', 'html', 'py', 'c', 'cc', 'cpp', 'h', 'hpp' }
 local source_globs = {}
 for _, extension in ipairs(source_extensions) do
   table.insert(source_globs, '*.' .. extension)

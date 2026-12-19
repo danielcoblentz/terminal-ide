@@ -98,6 +98,8 @@ tmux kill-session -t vim-ide-setup
 
 step "8/9 Neovim plugins"
 nvim --headless '+Lazy! restore' +qa
+# language servers for Lua, Python and TypeScript (C++ uses Apple's clangd)
+nvim --headless '+MasonInstall lua-language-server pyright typescript-language-server' +qa
 
 step "9/9 nv app (WezTerm renamed to nv, Neovim icon, pinned in the Dock)"
 "$repo_dir/macos/install-nv-app.sh"

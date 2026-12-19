@@ -1,3 +1,6 @@
+-- language servers Mason installs (install.sh installs them up front)
+local mason_servers = { "lua_ls", "pyright", "ts_ls" }
+
 return {
     {
         "williamboman/mason.nvim",
@@ -9,36 +12,35 @@ return {
         "williamboman/mason-lspconfig.nvim",
         dependencies = { "williamboman/mason.nvim", "neovim/nvim-lspconfig" },
         config = function()
+            -- Mason installs these; clangd comes with Apple's compiler (Xcode Command Line Tools).
             require("mason-lspconfig").setup({
-                automatic_installation = true,
+                ensure_installed = mason_servers,
+                automatic_enable = false,
             })
         end,
     },
     {
         "neovim/nvim-lspconfig",
-        dependencies = { "williamboman/mason-lspconfig.nvim" },
+        dependencies = { "williamboman/mason-lspconfig.nvim", "hrsh7th/cmp-nvim-lsp" },
         config = function()
-            local lspconfig = require("lspconfig")
-            local capabilities = require("cmp_nvim_lsp").default_capabilities()
+            vim.lsp.config("*", { capabilities = require("cmp_nvim_lsp").default_capabilities() })
+            -- A .cpp file with no compile_commands.json is read as C++23, the same as g++ in the shell.
+            vim.lsp.config("clangd", { init_options = { fallbackFlags = { "-std=c++23" } } })
 
-            local on_attach = function(_, bufnr)
-                local map = function(keys, func, desc)
-                    vim.keymap.set("n", keys, func, { buffer = bufnr, desc = desc })
-                end
-                map("gd", vim.lsp.buf.definition, "Go to definition")
-                map("gr", vim.lsp.buf.references, "Go to references")
-                map("K", vim.lsp.buf.hover, "Hover info")
-                map("<leader>ca", vim.lsp.buf.code_action, "Code action")
-                map("<leader>rn", vim.lsp.buf.rename, "Rename symbol")
-            end
+            vim.api.nvim_create_autocmd("LspAttach", {
+                callback = function(event)
+                    local map = function(keys, func, desc)
+                        vim.keymap.set("n", keys, func, { buffer = event.buf, desc = desc })
+                    end
+                    map("gd", vim.lsp.buf.definition, "Go to definition")
+                    map("gr", vim.lsp.buf.references, "Go to references")
+                    map("K", vim.lsp.buf.hover, "Hover info")
+                    map("<leader>ca", vim.lsp.buf.code_action, "Code action")
+                    map("<leader>rn", vim.lsp.buf.rename, "Rename symbol")
+                end,
+            })
 
-            local servers = { "lua_ls", "pyright", "ts_ls" }
-            for _, server in ipairs(servers) do
-                lspconfig[server].setup({
-                    capabilities = capabilities,
-                    on_attach = on_attach,
-                })
-            end
+            vim.lsp.enable(vim.list_extend(vim.deepcopy(mason_servers), { "clangd" }))
         end,
     },
     {
