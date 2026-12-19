@@ -47,18 +47,25 @@ wezterm.on("window-focus-changed", function(window)
 	window:set_config_overrides(overrides)
 end)
 
--- Branding: the window is called "nvim"
+-- Branding: the window is called "nv"
 wezterm.on("format-window-title", function()
-	return "nvim"
+	return "nv"
 end)
 
 -- Open straight into the tmux dev layout (nvim | shell / claude)
 config.default_prog = { "/bin/zsh", "-l", "-i", "-c", "dev ~; exec zsh -l" }
 
--- Open fullscreen so the window fills the whole screen.
-wezterm.on("gui-startup", function(cmd)
-	local _, _, window = wezterm.mux.spawn_window(cmd or {})
-	window:gui_window():toggle_fullscreen()
+-- Open every window fullscreen, including the ones `nv` opens later, once each:
+-- a window you take out of fullscreen stays that way.
+wezterm.on("update-status", function(window)
+	local window_key = "fullscreen_done_" .. window:window_id()
+	if wezterm.GLOBAL[window_key] then
+		return
+	end
+	wezterm.GLOBAL[window_key] = true
+	if not window:get_dimensions().is_full_screen then
+		window:toggle_fullscreen()
+	end
 end)
 
 -- Ctrl+C copies when text is selected (otherwise it still interrupts); Ctrl+V pastes.

@@ -12,6 +12,20 @@ dir=${1:-$PWD}
 dir=${dir:A}
 name=${${dir:t}//./_}
 [[ -z "$name" ]] && name=main
+if [[ -z "$DEV_SESSION_NAME" ]]; then
+  # A session with this name for a different folder is not ours: add the parent folder, then a number.
+  base_name=$name
+  suffix=1
+  while tmux has-session -t "=$name" 2>/dev/null \
+      && [[ "$(tmux display-message -p -t "=$name:" '#{session_path}')" != "$dir" ]]; do
+    if (( suffix == 1 )); then
+      name=${${dir:h:t}//./_}-$base_name
+    else
+      name=$base_name-$suffix
+    fi
+    (( suffix++ ))
+  done
+fi
 name=${DEV_SESSION_NAME:-$name}
 
 # fills window $1 (whose first pane is already in $dir) with nvim | shell / claude

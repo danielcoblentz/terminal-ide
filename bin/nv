@@ -1,0 +1,24 @@
+#!/usr/bin/env zsh
+# nv [dir]  -> opens the dev layout (nvim | shell / claude) for dir (default: the current folder).
+# Inside the nv app (WezTerm) or tmux it builds the layout right here; from any other terminal
+# it opens the layout in a new nv app window.
+dir=${1:-$PWD}
+dir=${dir:A}
+if [[ ! -d "$dir" ]]; then
+  echo "[nv] not a folder: $dir" >&2
+  exit 1
+fi
+
+if [[ -n "$TMUX" || "$TERM_PROGRAM" == "WezTerm" ]]; then
+  exec dev "$dir"
+fi
+
+layout_command=(/bin/zsh -l -i -c "dev ${(q)dir}; exec zsh -l")
+if pgrep -qf "/Applications/nv.app/Contents/MacOS/wezterm-gui"; then
+  # Already running: add a window to it, then bring the app to the front.
+  wezterm start --cwd "$dir" -- "${layout_command[@]}" >/dev/null 2>&1 &!
+  open -a nv
+else
+  # Not running: launch it with this folder's layout as its first window (no home-folder window).
+  open -a nv --args start --cwd "$dir" -- "${layout_command[@]}"
+fi

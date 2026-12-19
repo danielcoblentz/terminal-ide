@@ -24,16 +24,16 @@ install_file() {
   step "wrote $target_file"
 }
 
-step "1/8 Homebrew packages"
+step "1/9 Homebrew packages"
 brew install tmux git node starship fzf zsh-autosuggestions zsh-syntax-highlighting fd ripgrep neovim coreutils jq
 brew install --cask wezterm font-hack-nerd-font
 
-step "2/8 Rust (builds the agent window)"
+step "2/9 Rust (builds the agent window)"
 if [[ ! -x "$HOME/.cargo/bin/cargo" ]]; then
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
 fi
 
-step "3/8 Config files"
+step "3/9 Config files"
 install_file "$repo_dir/config/tmux/tmux.conf" "$HOME/.tmux.conf"
 install_file "$repo_dir/config/starship.toml" "$HOME/.config/starship.toml"
 install_file "$repo_dir/config/wezterm/wezterm.lua" "$HOME/.config/wezterm/wezterm.lua"
@@ -51,19 +51,20 @@ if ! grep -qxF "$zshrc_source_line" "$HOME/.zshrc"; then
   step "added the vim-ide line to ~/.zshrc"
 fi
 
-step "4/8 Helper scripts"
+step "4/9 Helper scripts"
 mkdir -p "$HOME/.local/bin"
-for script_name in dev o open-in-left-nvim agent-tree-popup claude-prompt-is-empty claude-session-to-pane; do
+# nv used to be a link to dev: remove the link so writing nv doesn't overwrite dev through it.
+[[ -L "$HOME/.local/bin/nv" ]] && rm "$HOME/.local/bin/nv"
+for script_name in dev nv o open-in-left-nvim agent-tree-popup claude-prompt-is-empty claude-session-to-pane; do
   install_file "$repo_dir/bin/$script_name" "$HOME/.local/bin/$script_name"
   chmod +x "$HOME/.local/bin/$script_name"
 done
-ln -sfn "$HOME/.local/bin/dev" "$HOME/.local/bin/nv"
 
-step "5/8 Agent window (agent-tree)"
+step "5/9 Agent window (agent-tree)"
 (cd "$repo_dir/agent-tree" && "$HOME/.cargo/bin/cargo" build --release)
 install -m 755 "$repo_dir/agent-tree/target/release/agent-tree" "$HOME/.local/bin/agent-tree"
 
-step "6/8 Claude Code session hook"
+step "6/9 Claude Code session hook"
 python3 -I - <<'PYTHON_EOF'
 import json, os, shutil, time
 path = os.path.expanduser("~/.claude/settings.json")
@@ -87,7 +88,7 @@ with open(path, "w") as settings_file:
 print("[vim-ide-install] Claude hook ready in", path)
 PYTHON_EOF
 
-step "7/8 tmux plugins"
+step "7/9 tmux plugins"
 if [[ ! -d "$HOME/.tmux/plugins/tpm" ]]; then
   git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
 fi
@@ -95,7 +96,10 @@ tmux new-session -d -s vim-ide-setup
 "$HOME/.tmux/plugins/tpm/bin/install_plugins"
 tmux kill-session -t vim-ide-setup
 
-step "8/8 Neovim plugins"
+step "8/9 Neovim plugins"
 nvim --headless '+Lazy! restore' +qa
 
-step "done. Open WezTerm, or run: dev <folder>"
+step "9/9 nv app (WezTerm renamed to nv, Neovim icon, pinned in the Dock)"
+"$repo_dir/macos/install-nv-app.sh"
+
+step "done. Click nv in the Dock, or cd into a folder and run: nv"

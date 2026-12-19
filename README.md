@@ -1,6 +1,6 @@
 # terminal-ide
 
-A terminal IDE for macOS: **Neovim** on the left, a shell at the top right and **Claude Code** at the bottom right, all inside **tmux**, in a WezTerm window themed rose-pine moon. A small Rust "agent window" shows what each Claude session and sub-agent is changing.
+A terminal IDE for macOS: **Neovim** on the left, a shell at the top right and **Claude Code** at the bottom right, all inside **tmux**, in a WezTerm window themed rose-pine moon, installed as the **nv** app with the Neovim icon. A small Rust "agent window" shows what each Claude session and sub-agent is changing.
 
 ```
 ┌───────────────┬──────────────┐
@@ -31,17 +31,19 @@ The script is safe to re-run. It backs up every file it replaces as `<file>.bak-
 6. Adds a Claude Code `SessionStart` hook to `~/.claude/settings.json`
 7. Installs tmux plugins (tpm and the rose-pine theme)
 8. Installs the Neovim plugins at the versions pinned in `lazy-lock.json`
+9. Renames `WezTerm.app` to `nv.app`, gives it the Neovim icon and pins it in the Dock (`macos/install-nv-app.sh`)
 
 Then install Claude Code with the native installer (`curl -fsSL https://claude.ai/install.sh | bash`), not npm. tmux has to see the pane's command as `claude` for the agent window to work.
 
-**Start it:** open WezTerm (it opens fullscreen straight into the layout), or run `dev <folder>` in any terminal. `nv` is the same command.
+**Start it:** `cd` into any folder and run `nv`. The layout opens in that folder, fullscreen, and nvim's file search covers everything inside it. From another terminal (like Terminal.app) `nv` opens a new nv window; inside nv or tmux it builds the layout in place. Clicking nv in the Dock opens it on your home folder.
 
 **Check it worked:** `tmux -V`, `nvim --version`, `ls ~/.local/bin/agent-tree`, and `jq .hooks ~/.claude/settings.json` all succeed.
 
 ## Features
 
 ### Layout (`dev`)
-- `dev [folder]` builds or reattaches the layout: nvim left (55%), shell top right, Claude bottom right, plus window 2 as a plain zsh. The session is named after the folder.
+- `nv [folder]` opens the layout for that folder (default: the current one), in a new nv window if you're not in one already.
+- `dev [folder]` builds or reattaches the layout in the current terminal: nvim left (55%), shell top right, Claude bottom right, plus window 2 as a plain zsh. The session is named after the folder; two folders with the same name get separate sessions.
 - `dev --new-window [folder]` adds the same layout as a new window with a fresh Claude.
 - `DEV_SESSION_NAME=name dev` starts a second session in the same folder. `DEV_CLAUDE_CMD="claude --dangerously-skip-permissions" dev` starts Claude in that mode. `DEV_NO_ATTACH=1` builds without attaching.
 - `o <file[:line]>` opens a file in the nvim pane next to you. `open-in-left-nvim --diff <file>` shows its git diff there.
@@ -68,15 +70,15 @@ One inline view like `git diff`: added lines green, deleted red. `Ctrl+D` switch
 | Keys | Does |
 |---|---|
 | `Esc` | Save |
-| `Space f` / `Space F` | Find code files / find any file |
-| `Space s` / `Space S` | Search text in code / in everything |
+| `Space f` / `Space F` | Find any file / find code files |
+| `Space s` / `Space S` | Search text in everything / in code |
 | `Space b` | Open buffers |
 | `Space e` | File browser (oil) |
 | `Space g` | Neogit |
 | `gd` `gr` `K` | Definition, references, hover |
 | `Space ca` / `Space rn` | Code action / rename |
 
-Search starts in the folder nvim was started in and skips build output (`target build .gradle node_modules generated dist out .idea .git`). Code search covers `rs kt kts java cs xaml sql toml md ps1 sh bat cmd ts tsx js jsx json css html`; edit `source_extensions` in `config/nvim/lua/plugins/navigation.lua` to change it. Plugins: rose-pine, oil, snacks, which-key, neogit, diffview, gitsigns, mason, lspconfig (lua_ls, pyright, ts_ls), nvim-cmp, LuaSnip.
+Search covers the folder nvim was started in (the one you ran `nv` in), including hidden and gitignored files, and skips only build output (`target build .gradle node_modules generated dist out .idea .git`). Code search covers `rs kt kts java cs xaml sql toml md ps1 sh bat cmd ts tsx js jsx json css html`; edit `source_extensions` in `config/nvim/lua/plugins/navigation.lua` to change it. Plugins: rose-pine, oil, snacks, which-key, neogit, diffview, gitsigns, mason, lspconfig (lua_ls, pyright, ts_ls), nvim-cmp, LuaSnip.
 
 ### tmux (prefix `Ctrl+b`)
 `h j k l` move between panes, `%` and `"` split in the same folder, `c` new window, `y` copy mode (`v` select, `y` copy to the clipboard), `r` reload config, `I` install plugins. Mouse is on, history is 50,000 lines, the status bar is on top.
@@ -100,6 +102,7 @@ agent-tree/           Rust source of the agent window (cargo test, cargo build -
 
 - **Agent window shows no sessions**: Claude must be the native install, and the pane must have been started after step 6 of the installer.
 - **Typing feels laggy**: the WezTerm blur and transparency use the GPU. Set `window_background_opacity = 1.0` and remove `macos_window_background_blur` in `config/wezterm/wezterm.lua`.
+- **After `brew upgrade wezterm`**: Homebrew puts a fresh `WezTerm.app` back. Run `macos/install-nv-app.sh` again to turn it into nv.
 - **Undo**: restore any `*.bak-<time>` file next to the one it replaced.
 
 ## Credits
