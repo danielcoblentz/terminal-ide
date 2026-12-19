@@ -53,7 +53,8 @@ wezterm.on("format-window-title", function()
 end)
 
 -- Open straight into the tmux dev layout (nvim | shell / claude)
-config.default_prog = { "/bin/zsh", "-l", "-i", "-c", "dev ~; exec zsh -l" }
+-- The window closes when its tmux session ends (tks, or detaching); a shell stays only if dev fails.
+config.default_prog = { "/bin/zsh", "-l", "-i", "-c", "dev ~ || exec zsh -l" }
 
 -- Open every window fullscreen, including the ones `nv` opens later, once each:
 -- a window you take out of fullscreen stays that way.

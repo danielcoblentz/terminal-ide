@@ -55,7 +55,7 @@ step "4/9 Helper scripts"
 mkdir -p "$HOME/.local/bin"
 # nv used to be a link to dev: remove the link so writing nv doesn't overwrite dev through it.
 [[ -L "$HOME/.local/bin/nv" ]] && rm "$HOME/.local/bin/nv"
-for script_name in dev nv o open-in-left-nvim agent-tree-popup claude-prompt-is-empty claude-session-to-pane; do
+for script_name in dev nv tks o open-in-left-nvim agent-tree-popup claude-prompt-is-empty claude-session-to-pane; do
   install_file "$repo_dir/bin/$script_name" "$HOME/.local/bin/$script_name"
   chmod +x "$HOME/.local/bin/$script_name"
 done

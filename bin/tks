@@ -1,0 +1,42 @@
+#!/usr/bin/env zsh
+# tks [session]  -> saves every file open in nvim, quits nvim, then closes the tmux session
+#                   (default: the session you're in). Its nv window closes with it.
+# If nvim can't save something (a new buffer with no file name, a read-only file), nothing is
+# closed: nvim stays open showing why.
+log_prefix="[tks]"
+
+if [[ -n "$1" ]]; then
+  session=$1
+elif [[ -n "$TMUX" ]]; then
+  session=$(tmux display-message -p '#{session_name}')
+else
+  echo "$log_prefix usage: tks [session] (inside tmux it closes the current session)" >&2
+  exit 2
+fi
+if ! tmux has-session -t "=$session" 2>/dev/null; then
+  echo "$log_prefix no tmux session named $session" >&2
+  exit 1
+fi
+
+nvim_panes() {
+  tmux list-panes -s -t "=$session" -F '#{pane_id} #{pane_current_command}' | awk '$2 == "nvim" { print $1 }'
+}
+
+for pane in ${(f)"$(nvim_panes)"}; do
+  # Leave insert mode, pickers and terminal mode, then save everything and quit.
+  # :qall (not :qall!) refuses to quit while anything is still unsaved.
+  tmux send-keys -t "$pane" Escape
+  tmux send-keys -t "$pane" 'C-\' C-n
+  tmux send-keys -t "$pane" ':wall | qall' Enter
+done
+
+for _ in {1..50}; do
+  [[ -z "$(nvim_panes)" ]] && break
+  sleep 0.1
+done
+if [[ -n "$(nvim_panes)" ]]; then
+  echo "$log_prefix nvim has changes it couldn't save, so nothing was closed. Check the nvim pane." >&2
+  exit 1
+fi
+
+tmux kill-session -t "=$session"

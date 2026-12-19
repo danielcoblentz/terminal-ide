@@ -13,7 +13,8 @@ if [[ -n "$TMUX" || "$TERM_PROGRAM" == "WezTerm" ]]; then
   exec dev "$dir"
 fi
 
-layout_command=(/bin/zsh -l -i -c "dev ${(q)dir}; exec zsh -l")
+# The window closes when its tmux session ends (tks, or detaching); a shell stays only if dev fails.
+layout_command=(/bin/zsh -l -i -c "dev ${(q)dir} || exec zsh -l")
 if pgrep -qf "/Applications/nv.app/Contents/MacOS/wezterm-gui"; then
   # Already running: add a window to it, then bring the app to the front.
   wezterm start --cwd "$dir" -- "${layout_command[@]}" >/dev/null 2>&1 &!
