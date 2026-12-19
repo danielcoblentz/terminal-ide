@@ -1,4 +1,4 @@
-# vim-ide
+# terminal-ide
 
 A terminal IDE for macOS: **Neovim** on the left, a shell at the top right and **Claude Code** at the bottom right, all inside **tmux**, in a WezTerm window themed rose-pine moon. A small Rust "agent window" shows what each Claude session and sub-agent is changing.
 
@@ -16,8 +16,8 @@ A terminal IDE for macOS: **Neovim** on the left, a shell at the top right and *
 Needs macOS on Apple Silicon and [Homebrew](https://brew.sh).
 
 ```sh
-git clone https://github.com/danielcoblentz/vim-ide.git
-cd vim-ide
+git clone https://github.com/danielcoblentz/terminal-ide.git
+cd terminal-ide
 ./install.sh
 ```
 
