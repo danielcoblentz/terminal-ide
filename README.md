@@ -78,7 +78,7 @@ One inline view like `git diff`: added lines green, deleted red. `Ctrl+D` switch
 | `gd` `gr` `K` | Definition, references, hover |
 | `Space ca` / `Space rn` | Code action / rename |
 
-Search covers the folder nvim was started in (the one you ran `nv` in), including hidden and gitignored files, and skips only build output (`target build .gradle node_modules generated dist out .idea .git`). Code search covers `rs kt kts java cs xaml sql toml md ps1 sh bat cmd ts tsx js jsx json css html`; edit `source_extensions` in `config/nvim/lua/plugins/navigation.lua` to change it. Plugins: rose-pine, oil, snacks, which-key, neogit, diffview, gitsigns, mason, lspconfig (lua_ls, pyright, ts_ls), nvim-cmp, LuaSnip.
+Search covers the folder nvim was started in (the one you ran `nv` in), including hidden and gitignored files, and skips only build output (`target build .gradle node_modules generated dist out .idea .git`). Code search covers `rs kt kts java cs xaml sql toml md ps1 sh bat cmd ts tsx js jsx json css html`; edit `source_extensions` in `config/nvim/lua/plugins/navigation.lua` to change it. Plugins: rose-pine, oil, snacks, which-key, neogit, diffview, gitsigns, mason, lspconfig (lua_ls, pyright, ts_ls, clangd), nvim-cmp, LuaSnip.
 
 ### tmux (prefix `Ctrl+b`)
 `h j k l` move between panes, `%` and `"` split in the same folder, `c` new window, `y` copy mode (`v` select, `y` copy to the clipboard), `r` reload config, `I` install plugins. Mouse is on, history is 50,000 lines, the status bar is on top.
