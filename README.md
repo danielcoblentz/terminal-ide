@@ -23,7 +23,7 @@ cd terminal-ide
 
 The script is safe to re-run. It backs up every file it replaces as `<file>.bak-<time>` and deletes nothing. It does, in order:
 
-1. Installs tmux, neovim, starship, fzf, fd, ripgrep, coreutils, jq, WezTerm and the Hack Nerd Font with Homebrew
+1. Installs tmux, neovim, Python (as `python` and `pip`), starship, fzf, fd, ripgrep, coreutils, jq, WezTerm and the Hack Nerd Font with Homebrew
 2. Installs Rust if missing
 3. Writes the tmux, WezTerm, starship, Neovim and zsh configs (zsh is added as one `source` line in `~/.zshrc`)
 4. Installs the helper scripts into `~/.local/bin`

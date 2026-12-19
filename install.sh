@@ -25,7 +25,7 @@ install_file() {
 }
 
 step "1/9 Homebrew packages"
-brew install tmux git node starship fzf zsh-autosuggestions zsh-syntax-highlighting fd ripgrep neovim coreutils jq
+brew install tmux git node python starship fzf zsh-autosuggestions zsh-syntax-highlighting fd ripgrep neovim coreutils jq
 brew install --cask wezterm font-hack-nerd-font
 
 step "2/9 Rust (builds the agent window)"

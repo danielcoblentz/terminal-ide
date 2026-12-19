@@ -1,4 +1,6 @@
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:$PATH"
+# Homebrew Python as plain `python` and `pip` (macOS only ships an old `python3`)
+export PATH="/opt/homebrew/opt/python/libexec/bin:$PATH"
 export EDITOR=nvim
 eval "$(starship init zsh)"
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
